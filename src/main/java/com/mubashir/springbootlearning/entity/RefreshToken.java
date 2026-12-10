@@ -15,6 +15,9 @@ public class RefreshToken {
     @Column(nullable = false, unique = true)
     private String token;
 
+    @Transient
+    private transient String presentedToken;
+
     @Column(nullable = false)
     private LocalDateTime expiryDate;
 
@@ -30,12 +33,16 @@ public class RefreshToken {
     }
 
     public String getToken() {
-        return token;
+        return presentedToken == null ? token : presentedToken;
     }
 
     public void setToken(String token) {
         this.token = token;
     }
+
+    public void setPresentedToken(String presentedToken) { this.presentedToken = presentedToken; }
+
+    public String getStoredTokenValue() { return token; }
 
     public LocalDateTime getExpiryDate() {
         return expiryDate;

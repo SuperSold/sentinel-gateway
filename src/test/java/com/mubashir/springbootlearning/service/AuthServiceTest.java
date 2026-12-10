@@ -6,6 +6,7 @@ import com.mubashir.springbootlearning.entity.User;
 import com.mubashir.springbootlearning.repository.UserRepository;
 import com.mubashir.springbootlearning.security.JwtService;
 import com.mubashir.springbootlearning.exception.EmailAlreadyExistsException;
+import com.mubashir.springbootlearning.exception.InvalidCredentialsException;
 import com.mubashir.springbootlearning.dto.LoginRequest;
 import com.mubashir.springbootlearning.dto.LoginResponse;
 import com.mubashir.springbootlearning.entity.RefreshToken;
@@ -207,7 +208,7 @@ class AuthServiceTest {
 
         // Act & Assert
         assertThrows(
-                BadCredentialsException.class,
+                InvalidCredentialsException.class,
                 () -> authService.login(request)
         );
 

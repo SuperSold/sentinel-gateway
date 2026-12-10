@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
+import java.util.Collection;
+import java.util.List;
 
 @Service
 public class JwtService {
@@ -47,15 +49,34 @@ public class JwtService {
     }
 
     public String generateClientToken(String clientId) {
+        return generateClientToken(clientId, List.of());
+    }
+
+    public String generateClientToken(String clientId, Collection<String> scopes) {
         long now = System.currentTimeMillis();
 
         return Jwts.builder()
                 .subject(clientId)
                 .claim("token_type", "client")
+                .claim("scopes", scopes)
                 .issuedAt(new Date(now))
                 .expiration(new Date(now + 15 * 60 * 1000L))
                 .signWith(key)
                 .compact();
+    }
+
+    public String extractClientId(String token) {
+        Claims claims = extractClaims(token);
+        if (!"client".equals(claims.get("token_type", String.class))) {
+            throw new IllegalArgumentException("Not a client access token");
+        }
+        return claims.getSubject();
+    }
+
+    public List<String> extractScopes(String token) {
+        Object value = extractClaims(token).get("scopes");
+        if (!(value instanceof Collection<?> values)) return List.of();
+        return values.stream().filter(String.class::isInstance).map(String.class::cast).toList();
     }
 
     public Claims extractClaims(String token) {

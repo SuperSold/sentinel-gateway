@@ -4,7 +4,6 @@ import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
-import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,34 +14,32 @@ public class OpenApiConfig {
     @Bean
     public OpenAPI customOpenAPI() {
 
-        final String securitySchemeName = "bearerAuth";
-
         return new OpenAPI()
 
                 .info(new Info()
-                        .title("Spring Boot User Management API")
-                        .version("1.0")
-                        .description("REST API built using Spring Boot, Spring Security, JWT Authentication, and PostgreSQL.")
+                        .title("Sentinel Gateway API")
+                        .version("1.0.0")
+                        .description("IAM and API gateway management. Administrators register backends and APIs; clients authenticate with scoped JWTs or revocable API keys.")
                         .contact(new Contact()
                                 .name("Mubashir")
-                                .email("your-email@example.com")
                         )
                 )
-
-                .addSecurityItem(
-                        new SecurityRequirement()
-                                .addList(securitySchemeName)
-                )
-
                 .components(
                         new Components()
                                 .addSecuritySchemes(
-                                        securitySchemeName,
+                                        "bearerAuth",
                                         new SecurityScheme()
-                                                .name(securitySchemeName)
+                                                .name("bearerAuth")
                                                 .type(SecurityScheme.Type.HTTP)
                                                 .scheme("bearer")
                                                 .bearerFormat("JWT")
+                                )
+                                .addSecuritySchemes(
+                                        "apiKeyAuth",
+                                        new SecurityScheme()
+                                                .name("X-API-Key")
+                                                .type(SecurityScheme.Type.APIKEY)
+                                                .in(SecurityScheme.In.HEADER)
                                 )
                 );
     }

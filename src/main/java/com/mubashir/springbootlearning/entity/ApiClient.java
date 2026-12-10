@@ -2,6 +2,8 @@ package com.mubashir.springbootlearning.entity;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "api_clients")
@@ -22,6 +24,14 @@ public class ApiClient {
 
     @Column(nullable = false)
     private boolean enabled = true;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "api_client_scopes", joinColumns = @JoinColumn(name = "api_client_id"))
+    @Column(name = "scope", nullable = false)
+    private Set<String> scopes = new HashSet<>();
+
+    @Column(nullable = false)
+    private int rateLimitPerMinute = 60;
 
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
@@ -64,6 +74,18 @@ public class ApiClient {
 
     public boolean isEnabled() {
         return enabled;
+    }
+
+    public Set<String> getScopes() { return Set.copyOf(scopes); }
+
+    public void setScopes(Set<String> scopes) {
+        this.scopes = new HashSet<>(scopes == null ? Set.of() : scopes);
+    }
+
+    public int getRateLimitPerMinute() { return rateLimitPerMinute; }
+
+    public void setRateLimitPerMinute(int rateLimitPerMinute) {
+        this.rateLimitPerMinute = rateLimitPerMinute;
     }
 
     public void setEnabled(boolean enabled) {

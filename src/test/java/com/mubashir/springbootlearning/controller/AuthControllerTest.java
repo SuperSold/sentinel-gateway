@@ -4,6 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mubashir.springbootlearning.dto.RegisterRequest;
 import com.mubashir.springbootlearning.dto.UserResponse;
 import com.mubashir.springbootlearning.service.AuthService;
+import com.mubashir.springbootlearning.service.ApiClientService;
+import com.mubashir.springbootlearning.service.ApiKeyService;
+import com.mubashir.springbootlearning.service.AuditLogService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -45,6 +48,15 @@ class AuthControllerTest {
 
     @MockitoBean
     private AuthService authService;
+
+    @MockitoBean
+    private ApiClientService apiClientService;
+
+    @MockitoBean
+    private ApiKeyService apiKeyService;
+
+    @MockitoBean
+    private AuditLogService auditLogService;
 
     @MockitoBean
     private JwtService jwtService;

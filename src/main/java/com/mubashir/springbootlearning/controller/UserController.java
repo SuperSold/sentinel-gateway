@@ -2,21 +2,21 @@ package com.mubashir.springbootlearning.controller;
 
 import com.mubashir.springbootlearning.dto.UserRequest;
 import com.mubashir.springbootlearning.dto.UserResponse;
-import com.mubashir.springbootlearning.entity.User;
 import com.mubashir.springbootlearning.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.security.core.Authentication;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @RestController
 @RequestMapping("/api/users")
 @Tag(name = "User Management", description = "APIs for managing users")
+@SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
     private final UserService userService;
@@ -29,18 +29,7 @@ public class UserController {
     @ApiResponse(responseCode = "200", description = "Users retrieved successfully")
     @ApiResponse(responseCode = "403", description = "Access denied")
     @GetMapping
-    public List<UserResponse> getAllUsers(Authentication authentication) {
-
-        System.out.println("===== CONTROLLER =====");
-
-        if (authentication == null) {
-            System.out.println("Authentication is NULL");
-        } else {
-            System.out.println("Principal: " + authentication.getPrincipal());
-            System.out.println("Authorities: " + authentication.getAuthorities());
-            System.out.println("Authenticated: " + authentication.isAuthenticated());
-        }
-
+    public List<UserResponse> getAllUsers() {
         return userService.getAllUsers();
     }
 
@@ -63,9 +52,6 @@ public class UserController {
     @DeleteMapping("/{id}")
 
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
-
-        System.out.println("DELETE endpoint reached for ID = " + id);
-
 
         userService.deleteUser(id);
 

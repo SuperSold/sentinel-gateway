@@ -9,12 +9,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
+import java.security.SecureRandom;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
+import java.util.HexFormat;
 
 @Service
 public class RefreshTokenService {
 
     private final RefreshTokenRepository refreshTokenRepository;
+    private final SecureRandom secureRandom = new SecureRandom();
 
     public RefreshTokenService(
             RefreshTokenRepository refreshTokenRepository) {
@@ -27,7 +32,11 @@ public class RefreshTokenService {
         RefreshToken refreshToken = new RefreshToken();
 
         refreshToken.setUser(user);
-        refreshToken.setToken(UUID.randomUUID().toString());
+        byte[] tokenBytes = new byte[32];
+        secureRandom.nextBytes(tokenBytes);
+        String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
+        refreshToken.setToken(hashToken(rawToken));
+        refreshToken.setPresentedToken(rawToken);
         refreshToken.setExpiryDate(
                 LocalDateTime.now().plusDays(7)
         );
@@ -37,12 +46,24 @@ public class RefreshTokenService {
 
     public RefreshToken findByToken(String token) {
 
-        return refreshTokenRepository.findByToken(token)
-                .orElseThrow(() ->
-                        new RefreshTokenNotFoundException(
-                                "Refresh token not found"
-                        )
-                );
+        RefreshToken refreshToken = refreshTokenRepository.findByToken(hashToken(token))
+                .or(() -> refreshTokenRepository.findByToken(token))
+                .orElseThrow(() -> new RefreshTokenNotFoundException("Refresh token not found"));
+        refreshToken.setPresentedToken(token);
+        return refreshToken;
+    }
+
+    public boolean tokenExists(String rawToken) {
+        return refreshTokenRepository.findByToken(hashToken(rawToken)).isPresent()
+                || refreshTokenRepository.findByToken(rawToken).isPresent();
+    }
+
+    private String hashToken(String rawToken) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(rawToken.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is not available", exception);
+        }
     }
 
     public RefreshToken verifyExpiration(RefreshToken token) {
