@@ -47,3 +47,17 @@ Client credentials and API keys are managed by administrators. A client secret a
 - Flyway manages schema changes. Existing installations are baselined at version 1 and receive the additive gateway schema migration. Back up the database before deploying migrations.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for component boundaries, data flow, and operational trade-offs.
+
+## Administrator dashboard
+
+A separate React + Vite dashboard is available under frontend/. It uses the existing administrator REST endpoints; the Spring Boot API remains the source of authorization and data.
+
+### Run the dashboard locally
+
+1. Start PostgreSQL and the Spring Boot API as described above (Docker Compose is the easiest option).
+2. In a second terminal, run cd frontend, npm install, and npm run dev.
+3. Open http://localhost:5173 and sign in with the bootstrap administrator account.
+
+The Vite development server proxies API, health, and OpenAPI requests to http://localhost:8080. Set VITE_API_TARGET if the backend is listening elsewhere. The dashboard keeps access and refresh tokens in browser sessionStorage and clears the session on sign out. For production, serve the built dashboard over HTTPS and configure the hosting/reverse proxy to route /api and /actuator to the Spring Boot service; use an appropriate production session/token storage strategy and deployment security review.
+
+The dashboard provides an overview, route and backend management, machine-client and API-key controls, and recent audit events. It is an administrator console for the current API capabilities, not a frontend for gateway consumers.
